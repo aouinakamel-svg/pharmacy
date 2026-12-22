@@ -28,3 +28,6 @@ Educational reference only. Natural support does not replace prescribed treatmen
 - Market tags are reference matches, not real-time availability. Records use active-ingredient names and brand aliases; original database records are retained. Source-linked natural options are supportive only, not equivalents to prescribed therapies.
 - Existing saved names and custom entries are migrated on device. No server storage or account is added. Keep browser data to preserve saved entries.
 - Updates: replace the files in the repository root and increment the service worker cache version; GitHub Pages publishes the changes. Close and reopen the installed app online to refresh.
+
+## Support profiles (v4)
+Every built-in directory record maps to at least one sourced conditional support profile. Profiles are shared across active ingredients and therapeutic classifications, not individually clinically validated treatment plans. Each includes multiple practical options, a source, limitations, and relevant precautions. High-risk treatments have complementary care or emergency/specialist prevention options only; no claims of equivalent natural replacement. Offline support profile data is in `support-catalog.js`.

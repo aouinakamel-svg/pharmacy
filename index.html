@@ -367,6 +367,7 @@
     .region-tags {display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-size:.73rem}
     .region-tag {border:1px solid var(--border);border-radius:4px;padding:1px 5px}
     .source-details {font-size:.8rem;color:var(--muted);margin-top:18px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:9px}
+    .support-status {color:var(--gold);font-size:.8rem;margin-bottom:8px;font-weight:600}
     .source-details summary {cursor:pointer;color:var(--accent)}
     .source-details ul, #modalSources ul, #modalNatural ul {padding-left:20px;margin-top:8px}
     #modalSources {overflow-wrap:anywhere;font-size:.88rem}
@@ -447,14 +448,14 @@
               <th style="width:24%;">Medicine / Vitamin</th>
               <th style="width:18%;">Body Part</th>
               <th style="width:24%;">Illness / Condition</th>
-              <th style="width:34%;">Natural Home Support</th>
+              <th style="width:34%;">Natural & Non-Drug Options</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
         </table>
       </div>
       <div class="pager"><button id="prevPage" class="btn-ghost">Previous</button><span id="pageLabel" aria-live="polite"></span><button id="nextPage" class="btn-ghost">Next</button></div>
-      <details class="source-details"><summary>Data sources and safety limitations</summary><p id="sourceCoverage"></p><ul id="sourceList"></ul><p>Market tags indicate inclusion in the cited references, not guaranteed current stock, approval of every formulation, or an exhaustive country list. Saudi Arabia is the Middle East reference. Medicines are grouped by active ingredient; original entries are retained. Original support notes are preserved in source data; displayed options are source-linked when available. Custom entries are unreviewed.</p></details>
+      <details class="source-details"><summary>Data sources and safety limitations</summary><p id="sourceCoverage"></p><ul id="sourceList"></ul><p>Market tags indicate inclusion in the cited references, not guaranteed current stock, approval of every formulation, or an exhaustive country list. Saudi Arabia is the Middle East reference. Medicines are grouped by active ingredient; original entries are retained. Original support notes are preserved in source data. All built-in records now have source-linked, indication-specific or therapeutic-class supportive care profiles. These are not individual clinical reviews or equivalent drug replacements. A record without enough clinical information shows safe verification steps. Custom entries are unreviewed.</p></details>
     </section>
 
     <!-- TAB 2: BODY MAP -->
@@ -503,7 +504,7 @@
             <input id="formIllness" type="text" placeholder="e.g., Mild headache, nausea, fatigue" />
           </div>
           <div class="form-group full">
-            <label for="formNatural">Natural Home Ingredients & Lifestyle Support *</label>
+            <label for="formNatural">Natural & Non-Drug Options *</label>
             <textarea id="formNatural" placeholder="e.g., Fresh ginger tea, peppermint oil, rest, hydration"></textarea>
           </div>
           <div class="form-group full">
@@ -535,7 +536,7 @@
         <div id="modalIllness"></div>
       </div>
       <div class="modal-section">
-        <div class="modal-label">Natural Home Ingredients & Lifestyle Support</div>
+        <div class="modal-label">Natural & Non-Drug Options</div>
         <div id="modalNatural"></div>
       </div>
       <div class="modal-section"><div class="modal-label">Drug aliases & registry references</div><div id="modalSources"></div></div>
@@ -548,6 +549,7 @@
   </div>
 
   <script src="./catalog.js"></script>
+  <script src="./support-catalog.js"></script>
   <script>
     const BODY_PARTS = [
       { id: "Head & Brain", icon: "🧠" },
@@ -737,7 +739,25 @@
       joint:["Mild osteoarthritis joint discomfort",["Pharmacist-approved topical capsaicin (derived from chili peppers)","Pharmacist-approved topical menthol","Warm or cool compress"],"Arthritis Foundation","https://www.arthritis.org/diseases/osteoarthritis","These options may help some joint pain. Do not apply raw chili or essential oils. New, red, hot, swollen joints or severe pain need assessment. Turmeric supplementation has inconclusive evidence and can interact with medicines."],
       calcium:["Calcium food sources",["Dairy products","Sardines with edible bones","Calcium-fortified tofu or greens"],"NIH ODS","https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",NUTRITION_WARNING]
     });
-    const EXTRA_SUPPORT_SOURCES = {sore:[
+    const SUPPORT_CATALOG=window.PHARMACY_SUPPORT || {profiles:{},classes:{},nameRules:[],registryRules:[]};
+    Object.assign(SUPPORT,SUPPORT_CATALOG.profiles);
+    if(SUPPORT.epilepsy) {
+      SUPPORT.epilepsy[0]="Seizure management support (when prescribed for epilepsy)";
+      SUPPORT.epilepsy[4]+=" Some medicines also treat nerve pain or mood disorders; consult the specific indication.";
+    }
+    if(SUPPORT.joint) SUPPORT.joint[1].push("Ginger supplements have limited evidence for knee osteoarthritis; discuss interactions before use");
+    if(SUPPORT.period) SUPPORT.period[1].push("Ginger supplements may reduce menstrual cramp severity; check interactions first");
+    if(SUPPORT.anxiety) SUPPORT.anxiety[1].push("Standardized lavender oral products have preliminary evidence, but may interact with sedatives; ask a clinician, never ingest raw essential oils");
+    const EXTRA_SUPPORT_SOURCES = {
+      joint:[["NIH NCCIH — ginger evidence and safety","https://www.nccih.nih.gov/health/ginger/"]],
+      period:[["NIH NCCIH — ginger evidence and safety","https://www.nccih.nih.gov/health/ginger/"]],
+      anxiety:[["NIH NCCIH — lavender evidence and safety","https://www.nccih.nih.gov/health/lavender/"]],
+      oncology:[["NCI — complementary care and cancer myths","https://www.cancer.gov/about-cancer/causes-prevention/risk/myths"]],
+      clot:[["NHS — food and supplement interactions","https://www.nhs.uk/medicines/anticoagulants/considerations/"]],
+      diabetes:[["CDC — severe low blood sugar management","https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html"]],
+      earwax:[["Tunisia national formulary — earwax products","https://dpm.tn/images/pdf/formulaire_tunisien_1ed.pdf#page=219"]],
+      infection:[["CDC — antibiotic use and resistance","https://www.cdc.gov/antibiotic-use/media/pdfs/Antibiotics-Arent-Always-the-Answer-508.pdf"]],
+      sore:[
       ["DailyMed — topical menthol labeling","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834adeb9-38ad-0cfe-e053-2991aa0af82f"],
       ["NIH ODS — tart cherry","https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"],
       ["2026 systematic review — tart cherry evidence","https://pmc.ncbi.nlm.nih.gov/articles/PMC13057130/"],
@@ -749,11 +769,23 @@
       A:"Digestive system and metabolism", B:"Blood and blood-forming organs", C:"Cardiovascular system", D:"Dermatological medicines", G:"Genitourinary system and sex hormones", H:"Systemic hormones", J:"Systemic anti-infectives", L:"Cancer and immunomodulating medicines", M:"Musculoskeletal system", N:"Nervous system", P:"Antiparasitic medicines", R:"Respiratory system", S:"Sensory organs",
       A01:"Mouth and dental preparations", A02:"Acid-related disorders", A03:"Functional gastrointestinal disorders", A04:"Antinausea medicines", A06:"Constipation medicines", A07:"Antidiarrheals and intestinal medicines", A10:"Diabetes medicines", A11:"Vitamins", A12:"Mineral supplements", B01:"Antithrombotic agents", C02:"Antihypertensive medicines", C03:"Diuretics", C07:"Beta blockers", C08:"Calcium channel blockers", C09:"Renin-angiotensin system medicines", C10:"Lipid-modifying medicines", D07:"Topical corticosteroids", J01:"Systemic antibacterials", J02:"Systemic antifungals", J05:"Systemic antivirals", M01:"Anti-inflammatory medicines", N02:"Analgesics", N03:"Antiepileptic medicines", N05:"Psycholeptic medicines", N06:"Psychoanaleptic medicines", R01:"Nasal preparations", R03:"Obstructive airway disease medicines", R05:"Cough and cold preparations", R06:"Systemic antihistamines"
     };
-    const NO_SUPPORT = "No verified natural substitute identified. Ask a pharmacist about appropriate supportive care.";
+    const NO_SUPPORT = "Verify the medicine’s indication with a pharmacist before choosing condition-specific support.";
     const GENERAL_WARNING = "Do not stop, change or substitute a medicine without professional advice. Food and herbs can interact with medicines. Indications and availability depend on the product and your health.";
     const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
     function getSupport(name, codes=[], illness="") {
       const n=normName(name), has=(...parts)=>parts.some(p=>codes.some(c=>c.startsWith(p)));
+      // Known multiple-indication/high-risk ingredients override broad first-class inference.
+      if (/^(gabapentin|pregabalin|clonazepam|lamotrigine|topiramate)( |$)/.test(n)) return "epilepsy";
+      if (/^doxycycline( |$)/.test(n)) return "infection";
+      if (/^zinc oxide cream( |$)/.test(n)) return "skin";
+      if (/^selenium$/.test(n)) return "selenium";
+      if (/^finasteride( |$)/.test(n)) return "finasteride";
+      if (/^phenazopyridine( |$)/.test(n)) return "uti";
+      if (/^epinephrine( |$)|^adrenaline( |$)/.test(n)) return "anaphylaxis";
+      if (/^dapoxetine( |$)/.test(n)) return "ejaculation";
+      if (/^bromure de benzododecinium$/.test(n)) return "eyecare";
+      if (/^xylene$/.test(n)) return "earwax";
+      if (/^soufre$/.test(n)) return "skin";
       if (/^vitamin c(?: |$)|^ascorbic acid$/.test(n)) return "vitaminC";
       if (/^vitamin d[23]?$|^cholecalciferol$/.test(n)) return "vitaminD";
       if (/^vitamin b12(?: |$)|^cyanocobalamin$/.test(n)) return "vitaminB12";
@@ -774,7 +806,14 @@
       if (/cranberry extract/.test(n)) return "cranberry";
       if (/mebeverine|pinaverium/.test(n)) return "ibs";
       if (/amlodipine|lisinopril|ramipril|losartan|valsartan|atenolol|hydrochlorothiazide|bisoprolol|metoprolol/.test(n) || has("C02","C09")) return "pressure";
-      return "";
+      // Match known generic names first only where no reliable ATC classification exists.
+      const nameRules=codes.length?SUPPORT_CATALOG.registryRules:SUPPORT_CATALOG.nameRules;
+      const specific=nameRules.find(([pattern,id])=>SUPPORT[id] && new RegExp(pattern).test(n));
+      if(specific)return specific[1];
+      const atc=codes[0]||"";
+      const prefix=Object.keys(SUPPORT_CATALOG.classes).filter(p=>atc.startsWith(p)).sort((a,b)=>b.length-a.length)[0];
+      if(prefix && SUPPORT[SUPPORT_CATALOG.classes[prefix]])return SUPPORT_CATALOG.classes[prefix];
+      return SUPPORT.verify?"verify":"";
     }
     function supportText(id) { const s=SUPPORT[id]; return s ? s[0]+": "+s[1].join(" • ") : NO_SUPPORT; }
     function classify(code="") {
@@ -996,7 +1035,7 @@
           ${regionTags(item)}
           <div class="card-illness">${escapeHtml(item.illness)}</div>
           <div class="card-natural">
-            <strong>Natural & Lifestyle Support</strong>
+            <strong>Natural & Non-Drug Options</strong>
             ${escapeHtml(item.natural)}
           </div>
         </article>`;
@@ -1089,6 +1128,11 @@
       const support=SUPPORT[item.supportId];
       const naturalEl=document.getElementById("modalNatural");
       naturalEl.innerHTML=support ? `<strong>${escapeHtml(support[0])}</strong><ul>${support[1].map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><p style="margin-top:8px;"><a href="${support[3]}" target="_blank" rel="noopener noreferrer">Evidence: ${escapeHtml(support[2])} ↗</a></p><p style="margin-top:8px;">${escapeHtml(support[4])}</p>` : escapeHtml(item.natural);
+      if (support) {
+        const careOnly = ["clot","bleed","infusion","heartfailure","rhythm","liver","metabolic","rare","verify","hormone","steroid","glucagon","infection","tb","vacc","oncology","immune","anaesthesia","epilepsy","parkinson","psychosis","bipolar","neurologic","malaria","parasite","scabies","asthma","respiratory","cf","glaucoma","eyecare","fertility","diabetes","ibd","bone","gout","cardio","hae","porphyria","sma","fop","ironoverload","shock","hepatorenal","anaphylaxis"];
+        const label = careOnly.includes(item.supportId) ? "Complementary care only — no equivalent natural replacement" : "Conditional symptom or dietary support — not a drug-equivalence claim";
+        naturalEl.insertAdjacentHTML("afterbegin",'<p class="support-status">'+escapeHtml(label)+'</p>');
+      }
       if (support && EXTRA_SUPPORT_SOURCES[item.supportId]) {
         naturalEl.insertAdjacentHTML("beforeend",'<ul class="extra-evidence">'+EXTRA_SUPPORT_SOURCES[item.supportId].map(([label,url])=>'<li><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(label)+' ↗</a></li>').join("")+'</ul>');
       }
