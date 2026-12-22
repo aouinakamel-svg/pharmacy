@@ -1,1 +1,23 @@
-# pharmacy
+# Alternative Pharmacy
+
+## Deploy with GitHub Pages
+1. Create a GitHub repository (public if required by your plan).
+2. Upload all six files from this package directly to the repository root, not inside a subfolder.
+3. Open Settings > Pages. Under Build and deployment, select Deploy from a branch.
+4. Select `main` and `/ (root)`, then Save.
+5. Wait for deployment and open the HTTPS address shown in Settings > Pages.
+
+## Install on iPhone
+1. Open the deployed address in Safari while online.
+2. Tap Share, then Add to Home Screen (scroll if needed).
+3. Enable Open as Web App if offered, then tap Add.
+
+## Install on Android
+1. Open the deployed address in Chrome while online.
+2. Open the three-dot menu and choose Install app or Add to Home screen.
+3. Confirm installation.
+
+## Offline use and updates
+Open the deployed app online first to allow the service worker to cache all assets. Reload, then test in airplane mode. The built-in directory, saved entries, custom entries and exports work locally; external Drugs.com lookup requires internet. Local data is stored per browser/origin and does not sync; export backups before clearing site data. For future releases, increment the cache version in service-worker.js when changing app assets. HTTPS or localhost is required for service workers; opening the HTML directly is not a deployment test.
+
+Educational reference only. Natural support does not replace prescribed treatment. Consult a qualified clinician or pharmacist.
