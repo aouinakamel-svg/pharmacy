@@ -21,3 +21,10 @@
 Open the deployed app online first to allow the service worker to cache all assets. Reload, then test in airplane mode. The built-in directory, saved entries, custom entries and exports work locally; external Drugs.com lookup requires internet. Local data is stored per browser/origin and does not sync; export backups before clearing site data. For future releases, increment the cache version in service-worker.js when changing app assets. HTTPS or localhost is required for service workers; opening the HTML directly is not a deployment test.
 
 Educational reference only. Natural support does not replace prescribed treatment. Consult a qualified clinician or pharmacist.
+
+## Expanded directory (v2)
+- The alphabetical catalog is in `catalog.js`, loaded and cached offline alongside `index.html`.
+- Canada: Health Canada DPD marketed extract, December 1, 2026. France: BDPM composition, November 30, 2026 (active substances and active fractions; Etalab/open data). Tunisia: partial ingredient matches against the January 2024 generic directory. Middle East: Saudi Arabia 2023 Essential Medicines List, not a comprehensive regional list.
+- Market tags are reference matches, not real-time availability. Records use active-ingredient names and brand aliases; original database records are retained. Source-linked natural options are supportive only, not equivalents to prescribed therapies.
+- Existing saved names and custom entries are migrated on device. No server storage or account is added. Keep browser data to preserve saved entries.
+- Updates: replace the files in the repository root and increment the service worker cache version; GitHub Pages publishes the changes. Close and reopen the installed app online to refresh.

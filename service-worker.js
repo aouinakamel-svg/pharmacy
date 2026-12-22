@@ -1,6 +1,6 @@
 const PREFIX = `altpharmacy-${self.registration.scope}-`;
-const CACHE = `${PREFIX}v1`;
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = `${PREFIX}v2`;
+const ASSETS = ['./', './index.html', './catalog.js', './manifest.json', './icon-192.png', './icon-512.png'];
 const URLS = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

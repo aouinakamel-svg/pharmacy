@@ -355,6 +355,36 @@
       .toolbar .search-wrap { grid-column: 1 / -1; }
       .form-grid { grid-template-columns: 1fr; }
     }
+    .directory-head {display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+    .directory-head h2 {font-size:1.45rem}
+    .directory-head span {color:var(--muted);font-size:.84rem}
+    .toolbar {grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+    .toolbar .search-wrap {grid-column:1/-1}
+    #searchInput {font-size:1.05rem;padding:14px 44px 14px 15px;background:var(--surface-elevated)}
+    .alphabet {display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 14px}
+    .alphabet button {padding:6px 10px;min-width:31px;font-size:.8rem;cursor:pointer}
+    .alphabet button.active {color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+    .region-tags {display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-size:.73rem}
+    .region-tag {border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+    .source-details {font-size:.8rem;color:var(--muted);margin-top:18px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:9px}
+    .source-details summary {cursor:pointer;color:var(--accent)}
+    .source-details ul, #modalSources ul, #modalNatural ul {padding-left:20px;margin-top:8px}
+    #modalSources {overflow-wrap:anywhere;font-size:.88rem}
+    #modalNatural li {margin-bottom:5px}
+    .pager {display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}
+    .pager button:disabled {opacity:.45;cursor:default}
+    .table-wrap td:first-child {min-width:170px}
+    .drug-name {background:none;border:0;padding:0;text-align:left;font-weight:700;color:var(--accent);cursor:pointer;white-space:normal}
+    @media(max-width:700px) {
+      .toolbar {grid-template-columns:1fr 1fr}
+      .directory-head {align-items:flex-start;flex-direction:column;gap:2px}
+      .alphabet {flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+      .alphabet button {flex:none}
+      .table-wrap table {min-width:0;width:100%}
+      .table-wrap th:nth-child(n+2),.table-wrap td:nth-child(n+2){display:none}
+      .table-wrap td:first-child {min-width:0}
+      .table-wrap td:first-child::after {content:attr(data-mobile);display:block;color:var(--muted);font-size:.8rem;margin-top:6px;font-weight:400}
+    }
   </style>
 </head>
 <body>
@@ -374,15 +404,16 @@
   </header>
 
   <div class="disclaimer-bar">
-    <strong>Educational reference only:</strong> Natural remedies support wellness and do not cure or replace prescribed medications. Always consult a doctor or pharmacist.
+    <strong>Educational reference only:</strong> Natural ingredients are symptom-support options, not interchangeable medicine substitutes. Do not stop or change prescribed treatment without a pharmacist or doctor.
   </div>
 
   <main class="container">
     <!-- TAB 1: EXPLORE -->
     <section id="tab-explore" class="tab-panel active">
+      <div class="directory-head"><h2>Drug directory</h2><span id="directoryTotal"></span></div>
       <div class="toolbar">
         <div class="search-wrap">
-          <input id="searchInput" type="text" autocomplete="off" placeholder="Search medicine, illness, vitamin, or natural remedy (e.g., citalopram, migraine, ginger)..." />
+          <input id="searchInput" type="text" autocomplete="off" aria-label="Search drug names, brands, conditions and natural support" placeholder="Search a drug or brand (e.g. Doliprane, metformin)..." />
           <span class="kbd-hint">/</span>
           <div id="searchSuggestions" class="suggestions"></div>
         </div>
@@ -393,21 +424,23 @@
           <option value="Vitamin / Nutrition">Vitamin / Nutrition</option>
           <option value="Rx — Do Not Replace">Rx — Do Not Replace</option>
         </select>
+        <select id="regionFilter" aria-label="Filter by market reference"><option value="All">All markets</option><option value="CA">Canada</option><option value="FR">France</option><option value="TN">Tunisia</option><option value="SA">Middle East (Saudi Arabia)</option></select>
         <button id="resetFiltersBtn" class="btn-ghost" title="Clear filters">Reset</button>
       </div>
 
+      <div id="alphabet" class="alphabet" aria-label="Filter by first letter"></div>
       <div id="illnessChips" class="illness-chips"></div>
 
       <div class="meta-bar">
         <span id="resultsCount">Showing 0 entries</span>
         <div style="display:flex;gap:6px;">
-          <button id="viewCardsBtn" class="btn-ghost active">Cards</button>
-          <button id="viewTableBtn" class="btn-ghost">Table</button>
+          <button id="viewCardsBtn" class="btn-ghost">Cards</button>
+          <button id="viewTableBtn" class="btn-ghost active">Table</button>
         </div>
       </div>
 
-      <div id="cardsContainer" class="cards-grid"></div>
-      <div id="tableContainer" class="table-wrap" style="display:none;">
+      <div id="cardsContainer" class="cards-grid" style="display:none;"></div>
+      <div id="tableContainer" class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -420,6 +453,8 @@
           <tbody id="tableBody"></tbody>
         </table>
       </div>
+      <div class="pager"><button id="prevPage" class="btn-ghost">Previous</button><span id="pageLabel" aria-live="polite"></span><button id="nextPage" class="btn-ghost">Next</button></div>
+      <details class="source-details"><summary>Data sources and safety limitations</summary><p id="sourceCoverage"></p><ul id="sourceList"></ul><p>Market tags indicate inclusion in the cited references, not guaranteed current stock, approval of every formulation, or an exhaustive country list. Saudi Arabia is the Middle East reference. Medicines are grouped by active ingredient; original entries are retained. Original support notes are preserved in source data; displayed options are source-linked when available. Custom entries are unreviewed.</p></details>
     </section>
 
     <!-- TAB 2: BODY MAP -->
@@ -503,6 +538,7 @@
         <div class="modal-label">Natural Home Ingredients & Lifestyle Support</div>
         <div id="modalNatural"></div>
       </div>
+      <div class="modal-section"><div class="modal-label">Drug aliases & registry references</div><div id="modalSources"></div></div>
       <div id="modalWarning" class="modal-warning"></div>
       <div class="modal-footer">
         <a id="modalDrugsLink" class="btn-primary" target="_blank" rel="noopener noreferrer">Look up on Drugs.com ↗</a>
@@ -511,6 +547,7 @@
     </div>
   </div>
 
+  <script src="./catalog.js"></script>
   <script>
     const BODY_PARTS = [
       { id: "Head & Brain", icon: "🧠" },
@@ -663,39 +700,142 @@
       { medicine: "Electrolyte Powders", bodyPart: "Full Body & Immunity", tier: "Vitamin / Nutrition", illness: "Hydration after exercise or sweating", natural: "Coconut water, water with a pinch of sea salt and lemon/honey", note: "Balanced meals naturally replenish daily minerals." }
     ];
 
+    const SOURCES = {
+      CA: ["Canada · Health Canada marketed products (Dec 2026)", "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-product-database/what-data-files.html"],
+      FR: ["France · BDPM composition (Nov 2026; includes recently marketed products)", "https://base-donnees-publique.medicaments.gouv.fr/telechargement"],
+      TN: ["Tunisia · generic registration directory (Jan 2024; historical, partial)", "https://dpm.tn/images/pdf/liste_groupes_generiques-09-07-2024.pdf"],
+      SA: ["Middle East · Saudi Arabia Essential Medicines List (2023; not a regional market survey)", "https://www.who.int/publications/m/item/saudi-arabia--essential-medicines-list-2023-%28english%29"]
+    };
+    const SUPPORT = {
+      nausea: ["Mild nausea", ["Ginger tea or foods containing ginger", "Peppermint tea", "Small, frequent meals and sips of water"], "NHS", "https://www.nhs.uk/symptoms/feeling-sick-nausea/", "Only for mild, short-lived nausea. Persistent vomiting, dehydration, pregnancy or cancer therapy require professional advice. Peppermint may worsen reflux."],
+      constipation: ["Uncomplicated constipation", ["Oats or whole grains", "Lentils or beans", "Apples with skin or pears", "Water or clear soup with fiber"], "NIDDK", "https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition", "Increase fiber gradually. Severe pain, vomiting, bowel obstruction, bleeding or fluid restrictions require professional assessment."],
+      cholesterol: ["High cholesterol (dietary support)", ["Oats or barley", "Beans or lentils", "Apples or pears", "Nuts and unsaturated vegetable oils"], "Mayo Clinic", "https://www.mayoclinic.org/diseases-conditions/high-blood-cholesterol/in-depth/cholesterol/art-20045192", "Can support cholesterol management; does not replace lipid-lowering medication or cardiovascular risk management."],
+      pressure: ["High blood pressure (DASH dietary support)", ["Vegetables and fruits", "Whole grains", "Beans, unsalted nuts or seeds"], "NIH NHLBI", "https://www.nhlbi.nih.gov/health/dash-eating-plan", "Do not stop blood pressure medicines. Kidney disease, potassium restrictions and certain medicines require an individualized diet."],
+      cough: ["Mild cough from a cold", ["Honey in a warm (not hot) drink", "Lemon in warm water", "Water and other fluids"], "NHS", "https://www.nhs.uk/symptoms/cough/", "Evidence for honey and lemon is limited. No honey under age 1. Breathing difficulty, blood or worsening symptoms need medical assessment."],
+      throat: ["Mild sore throat", ["Warm saltwater gargle (spit out; not for children)", "Cool or soft foods", "Water"], "NHS", "https://www.nhs.uk/symptoms/sore-throat/", "Seek urgent care for inability to swallow or difficulty breathing; these measures do not treat bacterial infections."],
+      eczema: ["Temporary itch relief in eczema", ["Colloidal oatmeal bath", "Cool water compress"], "American Academy of Dermatology", "https://www.aad.org/public/diseases/eczema/childhood/itch-relief/home-remedies", "Temporary symptom relief only; avoid allergens, use a fragrance-free moisturizer and follow the eczema treatment plan."],
+      rhinitis: ["Allergic rhinitis symptom support", ["Saline nasal spray (salt and water)", "Trigger avoidance"], "NHS", "https://www.nhs.uk/conditions/allergic-rhinitis/", "Use commercial sterile saline. If rinsing, use sterile, distilled or previously boiled and cooled water. Not a treatment for asthma or severe allergy."],
+      reflux: ["Mild heartburn/reflux support", ["Smaller, more frequent meals", "Avoid personal food and drink triggers", "Avoid eating shortly before bed"], "NHS", "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/", "No specific natural ingredient has been established as an equivalent replacement. Persistent symptoms or difficulty swallowing require assessment."],
+      ibs: ["Diagnosed IBS symptom support", ["Enteric-coated peppermint oil capsules (discuss with pharmacist)", "For constipation-type symptoms, dietary fiber under clinician guidance"], "NIH NCCIH", "https://www.nccih.nih.gov/health/irritable-bowel-syndrome-what-you-need-to-know", "Limited evidence of short-term relief; may cause reflux. Do not swallow raw essential oil. Not for unexplained or severe abdominal pain."],
+      cranberry: ["Recurrent UTI prevention support", ["Cranberry fruit or juice (evidence variable)", "Water as appropriate"], "NIH NCCIH", "https://www.nccih.nih.gov/health/cranberry", "Cranberry may help prevent some recurrent UTIs, but does not treat an active infection. Seek advice if taking warfarin."],
+      diarrhea: ["Mild acute diarrhea support", ["Water and appropriate oral rehydration solution", "Usual tolerated foods; avoid excess sugary drinks"], "NIDDK", "https://www.niddk.nih.gov/health-information/digestive-diseases/diarrhea/eating-diet-nutrition", "Do not replace oral rehydration salts with juice or herbal drinks. Seek assessment for blood, dehydration, persistent diarrhea or affected infants."]
+    };
+    const NUTRITION_WARNING = "Food sources support normal nutrition. They do not necessarily correct diagnosed deficiency or replace prescribed supplements; discuss your treatment with a clinician.";
+    Object.assign(SUPPORT,{
+      vitaminC:["Vitamin C food sources",["Bell peppers","Oranges or kiwi","Broccoli or strawberries"],"NIH ODS","https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",NUTRITION_WARNING],
+      vitaminD:["Vitamin D food sources",["Salmon or trout","Egg yolks","Vitamin D-fortified foods"],"NIH ODS","https://ods.od.nih.gov/factsheets/VitaminD-Consumer/",NUTRITION_WARNING],
+      vitaminB12:["Vitamin B12 food sources",["Fish or meat","Eggs","Milk or fortified foods"],"NIH ODS","https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/",NUTRITION_WARNING],
+      iron:["Iron food sources",["Beans or lentils","Meat or seafood","Iron-fortified cereals"],"NIH ODS","https://ods.od.nih.gov/factsheets/Iron-Consumer/",NUTRITION_WARNING],
+      magnesium:["Magnesium food sources",["Nuts and seeds","Legumes","Whole grains or spinach"],"NIH ODS","https://ods.od.nih.gov/factsheets/Magnesium-Consumer/",NUTRITION_WARNING],
+      joint:["Mild osteoarthritis joint discomfort",["Pharmacist-approved topical capsaicin (derived from chili peppers)","Pharmacist-approved topical menthol","Warm or cool compress"],"Arthritis Foundation","https://www.arthritis.org/diseases/osteoarthritis","These options may help some joint pain. Do not apply raw chili or essential oils. New, red, hot, swollen joints or severe pain need assessment. Turmeric supplementation has inconclusive evidence and can interact with medicines."],
+      calcium:["Calcium food sources",["Dairy products","Sardines with edible bones","Calcium-fortified tofu or greens"],"NIH ODS","https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",NUTRITION_WARNING]
+    });
+    const CLASS_NAMES = {
+      A:"Digestive system and metabolism", B:"Blood and blood-forming organs", C:"Cardiovascular system", D:"Dermatological medicines", G:"Genitourinary system and sex hormones", H:"Systemic hormones", J:"Systemic anti-infectives", L:"Cancer and immunomodulating medicines", M:"Musculoskeletal system", N:"Nervous system", P:"Antiparasitic medicines", R:"Respiratory system", S:"Sensory organs",
+      A01:"Mouth and dental preparations", A02:"Acid-related disorders", A03:"Functional gastrointestinal disorders", A04:"Antinausea medicines", A06:"Constipation medicines", A07:"Antidiarrheals and intestinal medicines", A10:"Diabetes medicines", A11:"Vitamins", A12:"Mineral supplements", B01:"Antithrombotic agents", C02:"Antihypertensive medicines", C03:"Diuretics", C07:"Beta blockers", C08:"Calcium channel blockers", C09:"Renin-angiotensin system medicines", C10:"Lipid-modifying medicines", D07:"Topical corticosteroids", J01:"Systemic antibacterials", J02:"Systemic antifungals", J05:"Systemic antivirals", M01:"Anti-inflammatory medicines", N02:"Analgesics", N03:"Antiepileptic medicines", N05:"Psycholeptic medicines", N06:"Psychoanaleptic medicines", R01:"Nasal preparations", R03:"Obstructive airway disease medicines", R05:"Cough and cold preparations", R06:"Systemic antihistamines"
+    };
+    const NO_SUPPORT = "No verified natural substitute identified. Ask a pharmacist about appropriate supportive care.";
+    const GENERAL_WARNING = "Do not stop, change or substitute a medicine without professional advice. Food and herbs can interact with medicines. Indications and availability depend on the product and your health.";
+    const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    function getSupport(name, codes=[], illness="") {
+      const n=normName(name), has=(...parts)=>parts.some(p=>codes.some(c=>c.startsWith(p)));
+      if (/^vitamin c(?: |$)|^ascorbic acid$/.test(n)) return "vitaminC";
+      if (/^vitamin d[23]?$|^cholecalciferol$/.test(n)) return "vitaminD";
+      if (/^vitamin b12(?: |$)|^cyanocobalamin$/.test(n)) return "vitaminB12";
+      if (/^iron supplements$/.test(n) || has("B03AA","B03AB")) return "iron";
+      if (/^magnesium oxide glycinate$/.test(n) || has("A12CC")) return "magnesium";
+      if (/^calcium supplements$/.test(n) || has("A12AA")) return "calcium";
+      if (/^(ibuprofen|diclofenac|naproxen|celecoxib|ketoprofen|acetaminophen|paracetamol)( |$)/.test(n)) return "joint";
+      if (has("C10") || /atorvastatin|rosuvastatin|pravastatin|ezetimibe/.test(n)) return "cholesterol";
+      if (has("A06") || /polyethylene glycol|sennosides|bisacodyl|docusate|psyllium/.test(n)) return "constipation";
+      if (has("A04") || /ondansetron|dimenhydrinate|meclizine/.test(n)) return "nausea";
+      if (has("R05CA","R05CB","R05DA","R05DB") || /dextromethorphan|guaifenesin|vicks vaporub/.test(n)) return "cough";
+      if (/benzocaine lozenges|phenol spray/.test(n)) return "throat";
+      if (/hydrocortisone cream|calamine lotion/.test(n)) return "eczema";
+      if (/fluticasone.*nasal|mometasone nasal|loratadine|cetirizine|fexofenadine|levocetirizine|oxymetazoline|pseudoephedrine/.test(n) || has("R01AC","R01AD")) return "rhinitis";
+      if (has("A02B") || /pantoprazole|omeprazole|famotidine|maalox|tums/.test(n)) return "reflux";
+      if (/loperamide|oral rehydration salts/.test(n)) return "diarrhea";
+      if (/cranberry extract/.test(n)) return "cranberry";
+      if (/mebeverine|pinaverium/.test(n)) return "ibs";
+      if (/amlodipine|lisinopril|ramipril|losartan|valsartan|atenolol|hydrochlorothiazide|bisoprolol|metoprolol/.test(n) || has("C02","C09")) return "pressure";
+      return "";
+    }
+    function supportText(id) { const s=SUPPORT[id]; return s ? s[0]+": "+s[1].join(" • ") : NO_SUPPORT; }
+    function classify(code="") {
+      return ({A:"Stomach & Gut",B:"Heart & Circulation",C:"Heart & Circulation",D:"Skin & Hair",G:"Kidneys & Urinary",H:"Full Body & Immunity",J:"Full Body & Immunity",L:"Full Body & Immunity",M:"Muscles & Joints",N:"Head & Brain",P:"Full Body & Immunity",R:"Lungs & Chest",S:"Eyes, Ears, Nose & Throat"})[code[0]] || "Full Body & Immunity";
+    }
+    const registryRows = (window.REGISTRY_CATALOG || []).map(([medicine, aliases, atc, regions, dins, rx]) => {
+      const code=atc[0]||"", supportId=getSupport(medicine,atc);
+      return {medicine, aliases, atc, regions, dins, bodyPart:classify(code), tier:rx?"Rx — Do Not Replace":"OTC Support",
+        illness: CLASS_NAMES[code.slice(0,3)] || CLASS_NAMES[code[0]] || "Registered active ingredient; verify indication in product information",
+        natural:supportText(supportId), note: GENERAL_WARNING, supportId, builtIn:true, registry:true};
+    });
     const STORAGE_KEY = "alt_pharmacy_entries_v8";
     const SAVED_KEY = "alt_pharmacy_saved_v8";
-
-    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_DATA;
-    let savedSet = new Set(JSON.parse(localStorage.getItem(SAVED_KEY)) || []);
-    let currentView = "cards";
+    const CUSTOM_KEY = "alt_pharmacy_custom_v9";
+    function readStorage(k,d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }
+    const byGeneric = new Map(registryRows.map(r=>[normName(r.medicine),r]));
+    const used = new Set();
+    const originalRows = DEFAULT_DATA.map(old=>{
+      const primary=old.medicine.split(" (")[0].trim();
+      const match=byGeneric.get(normName(primary));
+      if(match) used.add(match.medicine);
+      const supportId=getSupport(old.medicine,match?.atc||[],old.illness);
+      // Preserve the original record; reviewed symptom-support text is displayed separately.
+      return {...old,tier:match?.tier==="Rx — Do Not Replace" || /ondansetron/i.test(old.medicine) ? "Rx — Do Not Replace" : old.tier,...(match?{aliases:match.aliases,atc:match.atc,regions:match.regions,dins:match.dins,registry:true}:{}),
+        legacyNatural:old.natural,legacyNote:old.note,natural:supportText(supportId),note:GENERAL_WARNING,supportId,builtIn:true};
+    });
+    const builtinEntries = [...originalRows,...registryRows.filter(r=>!used.has(r.medicine))];
+    const oldRows=readStorage(STORAGE_KEY,[]);
+    let customEntries=readStorage(CUSTOM_KEY,null);
+    if (!Array.isArray(customEntries)) {
+      const historical = new Map(DEFAULT_DATA.map(r=>[r.medicine,r]));
+      customEntries=(Array.isArray(oldRows)?oldRows:[]).filter(r=>{
+        const base=historical.get(r.medicine);
+        return !base || ["bodyPart","tier","illness","natural","note"].some(k=>r[k]!==base[k]);
+      }).map(r=>({...r,builtIn:false}));
+    }
+    let entries=[...builtinEntries,...customEntries];
+    let savedSet = new Set(readStorage(SAVED_KEY,[]));
+    let currentView = "table";
     let selectedIllness = "";
     let activeBodyMapId = BODY_PARTS[0].id;
     let activeModalItem = null;
-
-    // Helpers
-    function normalizeFuzzy(str) {
-      return (str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/ph/g, "f")
-        .replace(/ne$/g, "m")
-        .replace(/ne\b/g, "m")
-        .replace(/[^a-z0-9\s]/g, "")
-        .trim();
+    let page=0, alpha="";
+    const PAGE_SIZE=40;
+    const collator=new Intl.Collator("en",{sensitivity:"base",numeric:true});
+    function sortEntries(arr){return arr.slice().sort((a,b)=>collator.compare(normName(a.medicine),normName(b.medicine)));}
+    const nameCache=new WeakMap();
+    function searchNames(item) {
+      if(!nameCache.has(item)) nameCache.set(item,[item.medicine,...(item.aliases||[]),...item.medicine.split(/[()/]/)].map(normName).filter(Boolean));
+      return nameCache.get(item);
     }
-
-    function matchesQuery(item, q) {
-      if (!q) return true;
-      const nq = normalizeFuzzy(q);
-      const raw = q.toLowerCase().trim();
-      const fields = [item.medicine, item.illness, item.natural, item.bodyPart, item.tier];
-      return fields.some(f => {
-        const fl = (f || "").toLowerCase();
-        const fn = normalizeFuzzy(f);
-        return fl.includes(raw) || fn.includes(nq) || (nq.length >= 4 && fn.includes(nq.slice(0, -1)));
-      });
+    function editDistance(a,b) {
+      if(Math.abs(a.length-b.length)>2)return 99;
+      let prev=Array.from({length:b.length+1},(_,i)=>i);
+      for(let i=1;i<=a.length;i++){
+        const cur=[i];
+        for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]!==b[j-1]));
+        prev=cur;
+      }
+      return prev[b.length];
+    }
+    function nameRank(item,q) {
+      const names=searchNames(item);
+      if(names.some(n=>n===q))return 0;
+      if(names.some(n=>n.startsWith(q)))return 1;
+      if(names.some(n=>n.includes(q)))return 2;
+      if(q.length>=4 && names.some(n=>editDistance(n.slice(0,q.length),q)<= (q.length>7?2:1)))return 3;
+      return 99;
+    }
+    function matchesQuery(item,q) {
+      const n=normName(q);
+      if(!n)return true;
+      return nameRank(item,n)<99 || [item.illness,item.natural,item.bodyPart,item.tier].some(v=>normName(v).includes(n));
+    }
+    function suggestionMatches(q) {
+      const n=normName(q);
+      return entries.map(item=>({item,rank:nameRank(item,n)})).filter(x=>x.rank<99).sort((a,b)=>a.rank-b.rank||collator.compare(a.item.medicine,b.item.medicine)).slice(0,10).map(x=>x.item);
     }
 
     function tierClass(tier) {
@@ -710,8 +850,7 @@
     }
 
     function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      localStorage.setItem(SAVED_KEY, JSON.stringify([...savedSet]));
+      try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customEntries)); localStorage.setItem(SAVED_KEY, JSON.stringify([...savedSet])); } catch (err) { console.warn("Unable to persist local data",err); }
       document.getElementById("savedCount").textContent = savedSet.size;
     }
 
@@ -755,7 +894,7 @@
         list.map(t => `<button class="chip ${selectedIllness === t ? "active" : ""}" data-ill="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
       container.querySelectorAll(".chip").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedIllness = btn.dataset.ill;
+          page=0; selectedIllness = btn.dataset.ill;
           renderIllnessChips();
           renderExplore();
         });
@@ -768,14 +907,24 @@
       const bp = document.getElementById("bodyPartFilter").value;
       const tier = document.getElementById("tierFilter").value;
 
-      const filtered = entries.filter(item => {
+      const region=document.getElementById("regionFilter").value;
+      const filtered = sortEntries(entries.filter(item => {
+        if (region !== "All" && !(item.regions||[]).includes(region)) return false;
+        if (alpha && !normName(item.medicine).startsWith(alpha.toLowerCase())) return false;
         if (bp !== "All" && item.bodyPart !== bp) return false;
         if (tier !== "All" && item.tier !== tier) return false;
         if (selectedIllness && !item.illness.toLowerCase().includes(selectedIllness.toLowerCase())) return false;
         return matchesQuery(item, q);
-      });
+      }));
+      const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+      page=Math.max(0,Math.min(page,pages-1));
+      const pageItems=filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+      document.getElementById("pageLabel").textContent=`Page ${page+1} of ${pages}`;
+      document.getElementById("prevPage").disabled=page===0;
+      document.getElementById("nextPage").disabled=page>=pages-1;
+      document.querySelectorAll("#alphabet button").forEach(el=>el.classList.toggle("active",el.dataset.letter===alpha));
 
-      document.getElementById("resultsCount").textContent = `Showing ${filtered.length} of ${entries.length} entries`;
+      document.getElementById("resultsCount").textContent = filtered.length ? `${page*PAGE_SIZE+1}–${Math.min((page+1)*PAGE_SIZE,filtered.length)} of ${filtered.length} matches · ${entries.length} records` : `0 matches · ${entries.length} records`;
       const cardsEl = document.getElementById("cardsContainer");
       const tableWrap = document.getElementById("tableContainer");
       const tbody = document.getElementById("tableBody");
@@ -784,18 +933,19 @@
         cardsEl.style.display = "grid";
         tableWrap.style.display = "none";
         cardsEl.innerHTML = filtered.length
-          ? filtered.map(item => cardHtml(item)).join("")
+          ? pageItems.map(item => cardHtml(item)).join("")
           : `<div class="empty-state" style="grid-column:1/-1;">No matching entries found. Try a broader search or reset filters.</div>`;
         bindCardEvents(cardsEl);
       } else {
         cardsEl.style.display = "none";
         tableWrap.style.display = "block";
         tbody.innerHTML = filtered.length
-          ? filtered.map(item => `
+          ? pageItems.map(item => `
             <tr data-med="${escapeHtml(item.medicine)}">
-              <td>
-                <strong>${escapeHtml(item.medicine)}</strong><br/>
+              <td data-mobile="${escapeHtml(item.illness)}">
+                <button class="drug-name" type="button">${escapeHtml(item.medicine)}</button><br/>
                 <span class="badge ${tierClass(item.tier)}" style="margin-top:5px;">${escapeHtml(item.tier)}</span>
+                ${regionTags(item)}
               </td>
               <td>${bodyIcon(item.bodyPart)} ${escapeHtml(item.bodyPart)}</td>
               <td>${escapeHtml(item.illness)}</td>
@@ -811,6 +961,10 @@
       }
     }
 
+    function regionTags(item) {
+      const names={CA:"Canada",FR:"France",TN:"Tunisia",SA:"Saudi EML"};
+      return (item.regions||[]).length ? `<div class="region-tags">${item.regions.map(r=>`<span class="region-tag">${names[r]}</span>`).join("")}</div>` : "";
+    }
     function cardHtml(item) {
       const isSaved = savedSet.has(item.medicine);
       return `
@@ -823,6 +977,7 @@
             <span class="badge ${tierClass(item.tier)}">${escapeHtml(item.tier)}</span>
             <span class="badge badge-body">${bodyIcon(item.bodyPart)} ${escapeHtml(item.bodyPart)}</span>
           </div>
+          ${regionTags(item)}
           <div class="card-illness">${escapeHtml(item.illness)}</div>
           <div class="card-natural">
             <strong>Natural & Lifestyle Support</strong>
@@ -880,7 +1035,7 @@
       illContainer.innerHTML = [...terms].slice(0, 24).map(t => `<button class="chip" data-ill="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
       illContainer.querySelectorAll(".chip").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.getElementById("bodyPartFilter").value = activeBodyMapId;
+          page=0;alpha="";document.getElementById("regionFilter").value="All";document.getElementById("searchInput").value="";document.getElementById("bodyPartFilter").value = activeBodyMapId;
           selectedIllness = btn.dataset.ill;
           switchTab("explore");
           renderIllnessChips();
@@ -890,7 +1045,7 @@
     }
 
     document.getElementById("viewAllBodyBtn").addEventListener("click", () => {
-      document.getElementById("bodyPartFilter").value = activeBodyMapId;
+      page=0;alpha="";document.getElementById("regionFilter").value="All";document.getElementById("searchInput").value="";document.getElementById("bodyPartFilter").value = activeBodyMapId;
       selectedIllness = "";
       switchTab("explore");
       renderIllnessChips();
@@ -900,7 +1055,7 @@
     // Saved
     function renderSaved() {
       const container = document.getElementById("savedContainer");
-      const savedItems = entries.filter(e => savedSet.has(e.medicine));
+      const savedItems = sortEntries(entries.filter(e => savedSet.has(e.medicine)));
       container.innerHTML = savedItems.length
         ? savedItems.map(item => cardHtml(item)).join("")
         : `<div class="empty-state" style="grid-column:1/-1;">No saved entries yet. Tap ☆ on any card to bookmark it here.</div>`;
@@ -915,7 +1070,16 @@
         <span class="badge ${tierClass(item.tier)}">${escapeHtml(item.tier)}</span>
         <span class="badge badge-body">${bodyIcon(item.bodyPart)} ${escapeHtml(item.bodyPart)}</span>`;
       document.getElementById("modalIllness").textContent = item.illness;
-      document.getElementById("modalNatural").textContent = item.natural;
+      const support=SUPPORT[item.supportId];
+      const naturalEl=document.getElementById("modalNatural");
+      naturalEl.innerHTML=support ? `<strong>${escapeHtml(support[0])}</strong><ul>${support[1].map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><p style="margin-top:8px;"><a href="${support[3]}" target="_blank" rel="noopener noreferrer">Evidence: ${escapeHtml(support[2])} ↗</a></p><p style="margin-top:8px;">${escapeHtml(support[4])}</p>` : escapeHtml(item.natural);
+      if (!item.builtIn) naturalEl.insertAdjacentHTML("afterbegin","<strong>User-added, unreviewed entry:</strong> ");
+      document.getElementById("modalSources").innerHTML=
+        (item.aliases?.length ? `<p><strong>Names / brands:</strong> ${item.aliases.map(escapeHtml).join(", ")}</p>` : "")+
+        (item.atc?.length ? `<p>ATC: ${item.atc.map(escapeHtml).join(", ")} · Therapeutic class is not an individual treatment recommendation.</p>` : "")+
+        (item.dins?.length ? `<p>Sample Canadian DINs: ${item.dins.map(escapeHtml).join(", ")}</p>` : "")+
+        ((item.regions||[]).length ? `<ul>${item.regions.map(r=>`<li><a href="${SOURCES[r][1]}" target="_blank" rel="noopener noreferrer">${escapeHtml(SOURCES[r][0])} ↗</a></li>`).join("")}</ul>` : "<p>No market reference verified for this original or custom record.</p>");
+      
       document.getElementById("modalWarning").innerHTML = `<strong>Safety & Usage Note:</strong> ${escapeHtml(item.note || "Always consult a healthcare professional before making changes to medications.")}`;
       const queryName = item.medicine.split("(")[0].trim();
       document.getElementById("modalDrugsLink").href = `https://www.drugs.com/search.php?searchterm=${encodeURIComponent(queryName)}`;
@@ -948,20 +1112,20 @@
       function renderList() {
         const q = inputEl.value.trim();
         if (!q) { listEl.classList.remove("open"); return; }
-        currentMatches = entries.filter(item => matchesQuery(item, q)).slice(0, 8);
+        currentMatches = suggestionMatches(q);
         if (!currentMatches.length) { listEl.classList.remove("open"); return; }
         focusedIdx = -1;
         listEl.innerHTML = currentMatches.map((m, idx) => `
           <div class="sug-item" data-idx="${idx}">
             <div>
               <div class="sug-title">${escapeHtml(m.medicine)}</div>
-              <div class="sug-sub">${escapeHtml(m.illness)}</div>
+              <div class="sug-sub">${escapeHtml((m.aliases||[]).find(a=>normName(a).includes(normName(q))) || m.illness)}</div>
             </div>
             <span class="badge ${tierClass(m.tier)}">${bodyIcon(m.bodyPart)}</span>
           </div>`).join("");
         listEl.classList.add("open");
         listEl.querySelectorAll(".sug-item").forEach(el => {
-          el.addEventListener("mousedown", e => {
+          el.addEventListener("pointerdown", e => {
             e.preventDefault();
             onSelect(currentMatches[+el.dataset.idx]);
             listEl.classList.remove("open");
@@ -979,9 +1143,9 @@
         } else if (e.key === "ArrowUp") {
           e.preventDefault();
           focusedIdx = (focusedIdx - 1 + items.length) % items.length;
-        } else if (e.key === "Enter" && focusedIdx >= 0) {
+        } else if (e.key === "Enter" && currentMatches.length) {
           e.preventDefault();
-          onSelect(currentMatches[focusedIdx]);
+          onSelect(currentMatches[Math.max(0,focusedIdx)]);
           listEl.classList.remove("open");
           return;
         } else if (e.key === "Escape") {
@@ -1000,6 +1164,10 @@
       document.getElementById("searchSuggestions"),
       item => {
         document.getElementById("searchInput").value = item.medicine;
+        document.getElementById("bodyPartFilter").value="All";
+        document.getElementById("tierFilter").value="All";
+        document.getElementById("regionFilter").value="All";
+        alpha=""; selectedIllness=""; page=0; renderIllnessChips();
         renderExplore();
         openModal(item);
       }
@@ -1030,7 +1198,9 @@
         alert("Please fill in Medicine/Vitamin Name, Illness, and Natural Support.");
         return;
       }
-      entries.unshift({ medicine: med, bodyPart, tier, illness, natural, note });
+      const item={medicine:med,bodyPart,tier,illness,natural,note,builtIn:false};
+      customEntries.unshift(item); entries.unshift(item); page=0;
+      document.getElementById("directoryTotal").textContent=entries.length.toLocaleString()+" records · A–Z";
       persist();
       populateSelects();
       renderExplore();
@@ -1057,7 +1227,7 @@
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const header = ["medicine", "bodyPart", "tier", "illness", "natural", "note"];
+      const header = ["medicine", "bodyPart", "tier", "illness", "natural", "note", "aliases", "regions", "atc", "dins"];
       const rows = entries.map(e => header.map(k => `"${String(e[k] || "").replace(/"/g, '""')}"`).join(","));
       downloadFile("alternative-pharmacy.csv", [header.join(","), ...rows].join("\n"), "text/csv;charset=utf-8;");
     });
@@ -1071,10 +1241,16 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    document.getElementById("searchInput").addEventListener("input", renderExplore);
-    document.getElementById("bodyPartFilter").addEventListener("change", () => { selectedIllness = ""; renderIllnessChips(); renderExplore(); });
-    document.getElementById("tierFilter").addEventListener("change", renderExplore);
+    document.getElementById("alphabet").innerHTML=["",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(letter=>`<button type="button" class="${letter?"":"active"}" data-letter="${letter}">${letter||"All"}</button>`).join("");
+    document.querySelectorAll("#alphabet button").forEach(el=>el.addEventListener("click",()=>{alpha=el.dataset.letter;page=0;renderExplore();}));
+    document.getElementById("prevPage").addEventListener("click",()=>{page--;renderExplore();});
+    document.getElementById("nextPage").addEventListener("click",()=>{page++;renderExplore();});
+    document.getElementById("regionFilter").addEventListener("change",()=>{page=0;renderExplore();});
+    document.getElementById("searchInput").addEventListener("input",()=>{page=0;alpha="";renderExplore();});
+    document.getElementById("bodyPartFilter").addEventListener("change", () => { page=0;selectedIllness = ""; renderIllnessChips(); renderExplore(); });
+    document.getElementById("tierFilter").addEventListener("change",()=>{page=0;renderExplore();});
     document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      page=0;alpha="";document.getElementById("regionFilter").value="All";
       document.getElementById("searchInput").value = "";
       document.getElementById("bodyPartFilter").value = "All";
       document.getElementById("tierFilter").value = "All";
@@ -1105,6 +1281,9 @@
     });
 
     // Init
+    document.getElementById("directoryTotal").textContent=`${entries.length.toLocaleString()} records · A–Z`;
+    document.getElementById("sourceCoverage").textContent=Object.keys(SOURCES).map(r=>`${r==="SA"?"Saudi Arabia":r}: ${entries.filter(e=>(e.regions||[]).includes(r)).length} records`).join(" · ");
+    document.getElementById("sourceList").innerHTML=Object.values(SOURCES).map(([label,url])=>`<li><a href="${url}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a></li>`).join("");
     persist();
     populateSelects();
     renderIllnessChips();
