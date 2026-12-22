@@ -727,9 +727,24 @@
       vitaminB12:["Vitamin B12 food sources",["Fish or meat","Eggs","Milk or fortified foods"],"NIH ODS","https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/",NUTRITION_WARNING],
       iron:["Iron food sources",["Beans or lentils","Meat or seafood","Iron-fortified cereals"],"NIH ODS","https://ods.od.nih.gov/factsheets/Iron-Consumer/",NUTRITION_WARNING],
       magnesium:["Magnesium food sources",["Nuts and seeds","Legumes","Whole grains or spinach"],"NIH ODS","https://ods.od.nih.gov/factsheets/Magnesium-Consumer/",NUTRITION_WARNING],
+      sore:["Mild muscle soreness and minor aches (pain relief only)",[
+        "Topical menthol gel (mint-derived ingredient; use a formulated product as directed) — temporary relief",
+        "Tart cherry juice — may support post-exercise recovery; soreness evidence is mixed",
+        "Ginger as a food or tea — evidence for muscle soreness is limited; avoid concentrated supplements without advice",
+        "Warm bath (optional Epsom salt) or a cool compress — warmth or cooling may relieve stiffness or soreness; salt itself has unproven benefit",
+        "Gentle massage, light movement and rest — for ordinary post-exercise soreness"
+      ],"Cleveland Clinic — exercise-related soreness","https://my.clevelandclinic.org/health/diseases/delayed-onset-muscle-soreness","For minor, short-lived muscle discomfort only. Never replace prescribed aspirin for heart attack or stroke prevention. Menthol gel is a topical analgesic, not raw mint oil; do not use with heating pads or on damaged skin. For a new strain, avoid heat and massage initially; use a wrapped cold pack. Seek care for severe or persistent pain, marked swelling, weakness or dark urine."],
       joint:["Mild osteoarthritis joint discomfort",["Pharmacist-approved topical capsaicin (derived from chili peppers)","Pharmacist-approved topical menthol","Warm or cool compress"],"Arthritis Foundation","https://www.arthritis.org/diseases/osteoarthritis","These options may help some joint pain. Do not apply raw chili or essential oils. New, red, hot, swollen joints or severe pain need assessment. Turmeric supplementation has inconclusive evidence and can interact with medicines."],
       calcium:["Calcium food sources",["Dairy products","Sardines with edible bones","Calcium-fortified tofu or greens"],"NIH ODS","https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",NUTRITION_WARNING]
     });
+    const EXTRA_SUPPORT_SOURCES = {sore:[
+      ["DailyMed — topical menthol labeling","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834adeb9-38ad-0cfe-e053-2991aa0af82f"],
+      ["NIH ODS — tart cherry","https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/"],
+      ["2026 systematic review — tart cherry evidence","https://pmc.ncbi.nlm.nih.gov/articles/PMC13057130/"],
+      ["NIH NCCIH — ginger and musculoskeletal pain","https://www.nccih.nih.gov/health/providers/digest/nutritional-approaches-for-musculoskeletal-pain-and-inflammation-science"],
+      ["NHS — strains and sprains","https://www.nhs.uk/conditions/sprains-and-strains/"],
+      ["American Heart Association — prescribed aspirin","https://www.heart.org/en/health-topics/heart-attack/treatment-of-a-heart-attack/aspirin-and-heart-disease"]
+    ]};
     const CLASS_NAMES = {
       A:"Digestive system and metabolism", B:"Blood and blood-forming organs", C:"Cardiovascular system", D:"Dermatological medicines", G:"Genitourinary system and sex hormones", H:"Systemic hormones", J:"Systemic anti-infectives", L:"Cancer and immunomodulating medicines", M:"Musculoskeletal system", N:"Nervous system", P:"Antiparasitic medicines", R:"Respiratory system", S:"Sensory organs",
       A01:"Mouth and dental preparations", A02:"Acid-related disorders", A03:"Functional gastrointestinal disorders", A04:"Antinausea medicines", A06:"Constipation medicines", A07:"Antidiarrheals and intestinal medicines", A10:"Diabetes medicines", A11:"Vitamins", A12:"Mineral supplements", B01:"Antithrombotic agents", C02:"Antihypertensive medicines", C03:"Diuretics", C07:"Beta blockers", C08:"Calcium channel blockers", C09:"Renin-angiotensin system medicines", C10:"Lipid-modifying medicines", D07:"Topical corticosteroids", J01:"Systemic antibacterials", J02:"Systemic antifungals", J05:"Systemic antivirals", M01:"Anti-inflammatory medicines", N02:"Analgesics", N03:"Antiepileptic medicines", N05:"Psycholeptic medicines", N06:"Psychoanaleptic medicines", R01:"Nasal preparations", R03:"Obstructive airway disease medicines", R05:"Cough and cold preparations", R06:"Systemic antihistamines"
@@ -745,6 +760,7 @@
       if (/^iron supplements$/.test(n) || has("B03AA","B03AB")) return "iron";
       if (/^magnesium oxide glycinate$/.test(n) || has("A12CC")) return "magnesium";
       if (/^calcium supplements$/.test(n) || has("A12AA")) return "calcium";
+      if (/^(aspirin mild aches|acetylsalicylic acid|aspirin|lidocaine cream salonpas|menthol rub)( |$)/.test(n) && !/(low dose|cardio|antiplatelet)/.test(n) && (!has("B01") || has("N02") || n==="aspirin mild aches")) return "sore";
       if (/^(ibuprofen|diclofenac|naproxen|celecoxib|ketoprofen|acetaminophen|paracetamol)( |$)/.test(n)) return "joint";
       if (has("C10") || /atorvastatin|rosuvastatin|pravastatin|ezetimibe/.test(n)) return "cholesterol";
       if (has("A06") || /polyethylene glycol|sennosides|bisacodyl|docusate|psyllium/.test(n)) return "constipation";
@@ -1073,6 +1089,9 @@
       const support=SUPPORT[item.supportId];
       const naturalEl=document.getElementById("modalNatural");
       naturalEl.innerHTML=support ? `<strong>${escapeHtml(support[0])}</strong><ul>${support[1].map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><p style="margin-top:8px;"><a href="${support[3]}" target="_blank" rel="noopener noreferrer">Evidence: ${escapeHtml(support[2])} ↗</a></p><p style="margin-top:8px;">${escapeHtml(support[4])}</p>` : escapeHtml(item.natural);
+      if (support && EXTRA_SUPPORT_SOURCES[item.supportId]) {
+        naturalEl.insertAdjacentHTML("beforeend",'<ul class="extra-evidence">'+EXTRA_SUPPORT_SOURCES[item.supportId].map(([label,url])=>'<li><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(label)+' ↗</a></li>').join("")+'</ul>');
+      }
       if (!item.builtIn) naturalEl.insertAdjacentHTML("afterbegin","<strong>User-added, unreviewed entry:</strong> ");
       document.getElementById("modalSources").innerHTML=
         (item.aliases?.length ? `<p><strong>Names / brands:</strong> ${item.aliases.map(escapeHtml).join(", ")}</p>` : "")+
